@@ -240,7 +240,7 @@ func (n *NATS) PublishWithReply(channelName, reply string, data []byte) error {
 }
 
 // Request sends a request and waits for a response
-func (n *NATS) Request(channelName string, data []byte, timeout time.Duration) (*nats.Msg, error) {
+func (n *NATS) Request(channelName string, data []byte, timeout time.Duration) (*Message, error) {
 	n.mu.RLock()
 	defer n.mu.RUnlock()
 
@@ -248,8 +248,22 @@ func (n *NATS) Request(channelName string, data []byte, timeout time.Duration) (
 		return nil, fmt.Errorf("not connected to NATS")
 	}
 
-	return n.conn.Request(channelName, data, timeout)
+	natsMsg, err := n.conn.Request(channelName, data, timeout)
+	if err != nil {
+		return nil, err
+	}
+
+	// Wrap the response message
+	return &Message{
+		Subject: natsMsg.Subject,
+		Data:    natsMsg.Data,
+		Reply:   natsMsg.Reply,
+		natsMsg: natsMsg,
+	}, nil
 }
+
+
+
 
 // GetSubscriptionCount returns the number of active subscriptions
 func (n *NATS) GetSubscriptionCount() int {

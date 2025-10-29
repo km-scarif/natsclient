@@ -46,7 +46,7 @@ func main() {
     natsClient.Subscribe("events.order", handleOrderEvents)
 }
 
-func handleUserEvents(msg *nats.Msg) {
+func handleUserEvents(msg *Message) {
     fmt.Printf("Received: %s\n", string(msg.Data))
     // Your processing logic
 }
@@ -105,22 +105,22 @@ Returns connection status.
 ### Publish(channelName string, data []byte) error
 Publishes a message to a channel.
 
-### Request(channelName string, data []byte, timeout time.Duration) (*nats.Msg, error)
+### Request(channelName string, data []byte, timeout time.Duration) (*Message, error)
 Sends a request and waits for a response.
 
 ### Shutdown() error
 Alias for Disconnect() - for graceful shutdown pattern compatibility.
 
-## Project Structure
+### Message
+```go
+type Message struct {
+	Subject string
+	Data    []byte
+	Reply   string
+	natsMsg *nats.Msg // Keep reference to original for advanced operations
+}
+```
 
-```
-your-module/
-├── natsclient/
-│   └── nats.go          # Main wrapper implementation
-├── main.go              # Example usage
-├── go.mod
-└── README.md
-```
 
 ## Notes
 
