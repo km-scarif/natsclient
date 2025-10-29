@@ -1,0 +1,16 @@
+
+/bin/
+/vendor/
+/data/
+
+tmp
+.vscode
+
+*.log
+
+.env*
+compose.yaml
+
+
+
+
